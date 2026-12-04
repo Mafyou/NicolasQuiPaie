@@ -1,6 +1,7 @@
-name: Build, Test & Deploy (App Service)
+name: Build, Test & Deploy
 
-# The API on nqp-api, the Blazor front (through NicolasQuiPaieWeb.Host) on nqp.
+# The API on the nqp-api App Service, the Blazor WebAssembly front on the nqp-web Static Web App (nicolasquipaie.eu).
+# NicolasQuiPaieWeb.Host still serves the front locally and in the tests; staticwebapp.config.json does its job online.
 on:
   push:
     branches: [main]
@@ -56,7 +57,7 @@ jobs:
         run: dotnet publish src/Back/NicolasQuiPaieAPI/NicolasQuiPaieAPI.csproj --configuration Release --output publish/api
 
       - name: Publish the front
-        run: dotnet publish src/Front/NicolasQuiPaieWeb.Host/NicolasQuiPaieWeb.Host.csproj --configuration Release --output publish/web
+        run: dotnet publish src/Front/NicolasQuiPaieWeb/NicolasQuiPaieWeb.csproj --configuration Release --output publish/web
 
       - uses: actions/upload-artifact@v4
         with:
@@ -101,8 +102,7 @@ jobs:
 
   deploy-web:
     runs-on: ubuntu-latest
-    # After the API: both apps share one small instance, their containers start better one after the other.
-    needs: [build-and-test, deploy-api]
+    needs: build-and-test
     if: github.ref == 'refs/heads/main'
     environment: production
     steps:
@@ -111,9 +111,13 @@ jobs:
           name: web
           path: web
 
+      # Already built above: the action only uploads the static files (index.html, _framework, staticwebapp.config.json).
       - name: Deploy the front
-        uses: azure/webapps-deploy@v3
+        uses: Azure/static-web-apps-deploy@v1
         with:
-          app-name: nqp
-          publish-profile: ${{ secrets.AZURE_WEB_PUBLISH_PROFILE }}
-          package: web
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_NQP }}
+          action: upload
+          app_location: web/wwwroot
+          output_location: ''
+          skip_app_build: true
+          skip_api_build: true

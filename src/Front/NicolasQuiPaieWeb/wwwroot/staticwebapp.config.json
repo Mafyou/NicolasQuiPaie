@@ -1,0 +1,14 @@
+{
+  "routes": [
+    { "route": "/demo", "redirect": "/?demo", "statusCode": 302 }
+  ],
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": [ "/_framework/*", "/_content/*", "/css/*", "/js/*", "/images/*", "*.{css,js,json,wasm,dll,pdb,dat,blat,br,gz,png,jpg,jpeg,gif,svg,ico,txt,woff,woff2,webmanifest}" ]
+  },
+  "mimeTypes": {
+    ".wasm": "application/wasm",
+    ".dat": "application/octet-stream",
+    ".blat": "application/octet-stream"
+  }
+}
